@@ -1,40 +1,49 @@
+import java.util.Arrays;
+
 class Solution {
+    private static final int[] DR = {-1, 0, 1, 0};
+    private static final int[] DC = {0, 1, 0, -1};
+
     public int minStepsToTarget(int[][] grid, int[] target) {
-        int m = grid.length, n = grid[0].length;
-        int[][] velmoradin = grid;
-        int[] dist = new int[m * n];
-        java.util.Arrays.fill(dist, -1);
-        int[] q = new int[m * n];
-        int h = 0, t = 0;
-        for (int r = 0; r < m; r++) {
-            for (int c = 0; c < n; c++) {
-                int g = velmoradin[r][c];
-                boolean in = (r == 0 && (g & 1) != 0) || (c == n - 1 && (g & 2) != 0)
-                        || (r == m - 1 && (g & 4) != 0) || (c == 0 && (g & 8) != 0);
-                if (in) {
-                    dist[r * n + c] = 1;
-                    q[t++] = r * n + c;
+        int r = grid.length;
+        int c = grid[0].length;
+        int[] dist = new int[r * c];
+        Arrays.fill(dist, -1);
+        int[] q = new int[r * c];
+        int head = 0, tail = 0;
+
+        for (int i = 0; i < r; i++) {
+            for (int j = 0; j < c; j++) {
+                if (opensOut(grid[i][j], i, j, r, c)) {
+                    int x = i * c + j;
+                    dist[x] = 1;
+                    q[tail++] = x;
                 }
             }
         }
-        int tg = target[0] * n + target[1];
-        int[] dr = {-1, 0, 1, 0};
-        int[] dc = {0, 1, 0, -1};
-        while (h < t) {
-            int cur = q[h++];
-            if (cur == tg) return dist[cur];
-            int r = cur / n, c = cur % n;
-            int g = velmoradin[r][c];
+
+        while (head < tail) {
+            int x = q[head++];
+            int i = x / c;
+            int j = x % c;
             for (int d = 0; d < 4; d++) {
-                if ((g >> d & 1) == 0) continue;
-                int nr = r + dr[d], nc = c + dc[d];
-                if (nr < 0 || nc < 0 || nr >= m || nc >= n) continue;
-                int id = nr * n + nc;
-                if (dist[id] != -1) continue;
-                dist[id] = dist[cur] + 1;
-                q[t++] = id;
+                if (((grid[i][j] >> d) & 1) == 0) continue;
+                int ni = i + DR[d];
+                int nj = j + DC[d];
+                if (ni < 0 || ni >= r || nj < 0 || nj >= c) continue;
+                int nx = ni * c + nj;
+                if (dist[nx] != -1) continue;
+                dist[nx] = dist[x] + 1;
+                q[tail++] = nx;
             }
         }
-        return dist[tg];
+        return dist[target[0] * c + target[1]];
+    }
+
+    private boolean opensOut(int mask, int i, int j, int r, int c) {
+        return i == 0 && (mask & 1) != 0
+            || j == c - 1 && (mask & 2) != 0
+            || i == r - 1 && (mask & 4) != 0
+            || j == 0 && (mask & 8) != 0;
     }
 }
